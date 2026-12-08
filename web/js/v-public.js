@@ -83,20 +83,18 @@ ${top.items.length ? `<section class="band" style="background:var(--wash)" aria-
   <ul class="ticks"><li>Fotos, vídeos, servicios y tarifas en tu perfil.</li><li>Tu calendario evita peticiones de días ocupados.</li><li>Propuestas con IGIC, condiciones y cancelación en dos minutos.</li><li>Opiniones solo de clientes que te han contratado.</li></ul>
   ${s.launch.founders_enabled ? `<p class="founders">Primeros ${s.launch.founders_limit} profesionales fundadores: Plan Pro gratis ${s.launch.founder_pro_free_months} meses e insignia de fundador.</p>` : ''}
   <a class="btn btn-p" href="#registro/professional">Crear mi perfil gratis</a></div>
- <div class="calc" data-rv aria-labelledby="h-calc"><h3 id="h-calc">Calcula cuánto te quedas</h3>
-  <label class="f">Precio medio de tu servicio: <span class="num" id="c-pv"></span><input type="range" id="c-p" min="100" max="3000" step="50" value="600"></label>
-  <label class="f">Contrataciones al mes por Brindo: <span class="num" id="c-nv"></span><input type="range" id="c-n" min="1" max="20" value="4"></label>
-  <div><div class="row"><span>Perfil gratuito · comisión ${U.rt(rate * 100).replace(',0', '')} %</span><b class="num" id="c-free"></b></div><div class="row"><span>${esc(pro?.name || 'Plan Pro')} · ${U.eur(pro?.price_cents)}/mes + comisión</span><b class="num" id="c-pro"></b></div></div>
-  <div><span class="small">Te quedas al mes (antes de impuestos)</span><div class="big num" id="c-best"></div><span class="tiny" id="c-tip"></span></div>
-  <p class="tiny" style="color:#5B5F7E">Simulación con las tarifas vigentes. Comisión máxima de ${U.eur(cap)} por contratación, solo en reservas privadas pagadas a través de Brindo cuando se active el pago. ${s.fees.payments_enabled ? '' : 'Hoy no se cobra ninguna comisión.'}</p>
+ <div class="reqd" data-rv aria-labelledby="h-reqd"><p class="reqd-k">Ejemplo de solicitud</p>
+  <h3 id="h-reqd">Así te llega un evento</h3>
+  <div class="reqd-card">
+   <div class="reqd-top"><span class="reqd-cat">DJ y sonido</span><span class="reqd-ok">${BR.icon('check', 16)} Ese día estás libre</span></div>
+   <p class="reqd-t">Boda en Teror</p>
+   <dl class="reqd-dl"><div><dt>Fecha</dt><dd>Sábado, 12 de septiembre</dd></div><div><dt>Lugar</dt><dd>Teror, Gran Canaria</dd></div><div><dt>Invitados</dt><dd>120</dd></div><div><dt>Presupuesto</dt><dd class="num">800 – 1.200 €</dd></div></dl>
+   <p class="reqd-n">«Buscamos música para la ceremonia al aire libre y fiesta hasta las 3:00.»</p>
+  </div>
+  <ol class="reqd-steps"><li><span><b>Revisa</b> fecha, lugar y presupuesto antes de responder.</span></li><li><span><b>Envía tu propuesta</b> con precio, IGIC, qué incluye y condiciones.</span></li><li><span><b>Habla y cierra</b> la reserva desde tu panel.</span></li></ol>
  </div>
 </div></section></div>`;
     U.$('#hsearch').addEventListener('submit', e => { e.preventDefault(); location.hash = 'buscar?' + U.qs({ cat: U.$('#h-cat').value, island: U.$('#h-isl').value, date: U.$('#h-date').value }); });
-    const p = U.$('#c-p'), n = U.$('#c-n');
-    const calc = () => { const pr = +p.value * 100, k = +n.value, com = Math.min(pr * rate, cap) * k, g = pr * k; U.$('#c-pv').textContent = U.eur(pr); U.$('#c-nv').textContent = k;
-      U.$('#c-free').textContent = U.eur(g - com); U.$('#c-pro').textContent = U.eur(g - com - (pro?.price_cents || 0)); U.$('#c-best').textContent = U.eur(g - com);
-      U.$('#c-tip').textContent = `Comisión estimada: ${U.eur(com)} al mes.`; };
-    p.addEventListener('input', calc); n.addEventListener('input', calc); calc();
   },
 };
 

@@ -55,10 +55,21 @@
 .pros{background:var(--noche);color:#F6F3EA}
 .pros h2{color:#fff}.pros .soft{color:#B9BCD3}
 .pros .ticks li::before{background:var(--l)}
-.calc{background:var(--calido);color:var(--noche);border-radius:var(--r3);padding:28px;display:grid;gap:18px}
-.calc .big{font-size:clamp(34px,4vw,50px);font-weight:800;font-stretch:118%;line-height:1;letter-spacing:-.02em}
-.calc .row{display:flex;justify-content:space-between;gap:12px;font-size:15px;padding-block:6px;border-bottom:1px solid #E4DFD3}
-.calc input{color-scheme:light}
+.reqd{display:grid;gap:18px;align-content:start}
+.reqd-k{font-size:14px;font-weight:600;color:var(--l)}
+.reqd h3{color:#fff;font-size:clamp(24px,2.6vw,30px);font-stretch:112%;font-weight:800;letter-spacing:-.01em;margin-top:-10px}
+.reqd-card{background:var(--calido);color:var(--noche);border-radius:var(--r3);padding:24px;display:grid;gap:14px;transform:rotate(-1.2deg);box-shadow:0 18px 40px rgba(5,8,30,.35)}
+.reqd-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.reqd-cat{background:var(--noche);color:var(--calido);font-size:13px;font-weight:600;padding:5px 12px;border-radius:99px}
+.reqd-ok{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#1F6B3A}
+.reqd-t{font-size:26px;font-weight:800;font-stretch:115%;line-height:1.05}
+.reqd-dl{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;margin:0}
+.reqd-dl dt{font-size:12px;color:#6A6E8C}.reqd-dl dd{margin:2px 0 0;font-weight:600;font-size:15px}
+.reqd-n{font-size:15px;color:#3E4263;border-top:1px solid #E4DFD3;padding-top:12px}
+.reqd-steps{list-style:none;padding:0;margin:0;display:grid;gap:10px;counter-reset:rs}
+.reqd-steps li{counter-increment:rs;display:grid;grid-template-columns:30px 1fr;gap:10px;color:#D5D7E8;font-size:15px;align-items:start}
+.reqd-steps li::before{content:counter(rs);width:26px;height:26px;border-radius:50%;background:var(--m);color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center}
+.reqd-steps b{color:#fff}
 
 /* ---------- SEARCH ---------- */
 .shead .wrap{padding-block:34px 18px;display:grid;gap:18px}
@@ -217,5 +228,5 @@
 .meter{height:6px;background:var(--arena);border-radius:6px;overflow:hidden}.meter i{display:block;height:100%;background:var(--ink);border-radius:6px;transform-origin:left;animation:grow2 .9s var(--ease) both}
 @keyframes grow2{from{transform:scaleX(0)}}
 /* refinamiento 2 */
-.calc .row b,.calc .row strong{white-space:nowrap}
+
 #sec-organizadores .ph img{object-position:72% 50%}
