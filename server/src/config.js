@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+// APP_ROOT permite fijar la raíz cuando el código va empaquetado (Vercel).
+export const ROOT = process.env.APP_ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 // Carga .env si existe (sin dependencias). No sobrescribe variables ya definidas.
 const envFile = path.join(ROOT, '.env');

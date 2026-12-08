@@ -3,11 +3,11 @@
   "framework": null,
   "buildCommand": "",
   "outputDirectory": "vercel-public",
+  "regions": ["cdg1"],
   "functions": {
     "api/index.js": {
       "maxDuration": 60,
-      "memory": 1024,
-      "includeFiles": "{web/**,server/**}"
+      "includeFiles": "{web/**,server/migrations/**,server/scripts/demo-catalog.js,api/_lib/**}"
     }
   },
   "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }]

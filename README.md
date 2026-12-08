@@ -59,3 +59,9 @@ scripts/          backup.sh, restore.sh, generadores de documentación
 - [Mantenimiento](docs/MANTENIMIENTO.md)
 - [Pagos (preparado, desactivado)](docs/PAGOS.md)
 - [Textos legales: qué falta revisar](docs/LEGAL.md)
+
+## Staging en Vercel
+
+- `api/index.js` y `api/_lib/seed.mjs` son paquetes generados con `node server/vercel/build.mjs` a partir de `server/vercel/entry.js`. Regénéralos y súbelos tras cambiar el servidor.
+- Variables necesarias en Vercel: las de `.env.example` más `APP_ROOT=/var/task`, `STAGING_BASIC_AUTH`, `UPLOAD_DIR=/tmp/uploads` y, para sembrar datos demo la primera vez, `SEED_ON_EMPTY=yes` + `DEV_SEED_PASSWORD`.
+- Las fotos subidas en Vercel se guardan en `/tmp`: pueden desaparecer. Para producción hace falta almacenamiento externo.
