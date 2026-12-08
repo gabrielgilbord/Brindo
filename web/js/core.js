@@ -133,10 +133,6 @@ BR.route = async () => {
   reveal(app);
 };
 
-let io = null;
-function reveal(root) {
-  if (U.reduced() || !('IntersectionObserver' in window)) return; io && io.disconnect();
-  io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -8% 0px' });
-  U.$$('[data-rv]', root).forEach(el => { if (el.getBoundingClientRect().top > innerHeight) { el.classList.add('pre'); io.observe(el); } });
-}
+// Las secciones aparecen sin animación de entrada: la portada concentra el único momento animado.
+function reveal() {}
 }

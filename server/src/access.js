@@ -18,6 +18,11 @@ export const REQUEST_VISIBLE = `(
     and (e.island_id = (select island_id from professional_profiles where id=$1)
          or exists (select 1 from professional_travel t where t.profile_id=$1 and t.island_id=e.island_id)))))`;
 
+// Solicitudes abiertas a las que el profesional puede responder: visibles y con el día del evento libre en su calendario
+// (las dirigidas expresamente a él se muestran siempre).
+export const REQUEST_OPEN_FOR = `(${REQUEST_VISIBLE} and (r.target_profile_id = $1 or not exists (
+  select 1 from availability_blocks ab where ab.profile_id=$1 and ab.day=e.event_date)))`;
+
 // ¿Puede el usuario gestionar este evento? Dueño o miembro de la empresa del evento.
 export async function eventForManager(req, eventId) {
   const u = needPerm(req, 'events:own');

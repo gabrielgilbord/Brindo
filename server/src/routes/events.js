@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { one, all, q, tx } from '../db.js';
 import { parse, bad, notFound, forbidden, conflict, HttpError } from '../errors.js';
 import { needPerm, needAuth } from '../auth.js';
-import { eventForManager, eventManagers, REQUEST_VISIBLE } from '../access.js';
+import { eventForManager, eventManagers, REQUEST_VISIBLE, REQUEST_OPEN_FOR } from '../access.js';
 import { getSettings } from '../settings.js';
 import { notify } from '../notify.js';
 import { computeCommission } from '../commission.js';
@@ -40,7 +40,7 @@ async function notifyPros(r, ev) {
     ? await all(`select user_id from professional_profiles where id=$1 and status='approved'`, [r.target_profile_id])
     : await all(`select p.user_id from professional_profiles p join users u on u.id=p.user_id
         join event_requests r on r.id=$1 join events e on e.id=r.event_id
-        where p.status='approved' and u.status='active' and ${REQUEST_VISIBLE.replaceAll('$1', 'p.id')}`, [r.id]);
+        where p.status='approved' and u.status='active' and ${REQUEST_OPEN_FOR.replaceAll('$1', 'p.id')}`, [r.id]);
   for (const t of targets.slice(0, 200)) await notify(t.user_id, 'request_new', 'Nueva solicitud', `${ev.event_type} el ${ev.event_date}`, 'panel/solicitudes', 'notify_new_request');
 }
 

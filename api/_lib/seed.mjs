@@ -25321,6 +25321,16 @@ P.superadmin = [.../* @__PURE__ */ new Set([
 // server/src/auth.js
 var ORIGIN = new URL(config.appUrl).origin;
 
+// server/src/access.js
+var REQUEST_VISIBLE = `(
+  r.target_profile_id = $1 or (r.target_profile_id is null and (
+    exists (select 1 from professional_categories pc join categories c on c.id=pc.category_id
+            where pc.profile_id=$1 and (c.id=r.category_id or c.parent_id=r.category_id or c.id=(select parent_id from categories where id=r.category_id)))
+    and (e.island_id = (select island_id from professional_profiles where id=$1)
+         or exists (select 1 from professional_travel t where t.profile_id=$1 and t.island_id=e.island_id)))))`;
+var REQUEST_OPEN_FOR = `(${REQUEST_VISIBLE} and (r.target_profile_id = $1 or not exists (
+  select 1 from availability_blocks ab where ab.profile_id=$1 and ab.day=e.event_date)))`;
+
 // node_modules/nodemailer/dist/esm/mailer/index.js
 import { EventEmitter } from "node:events";
 

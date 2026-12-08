@@ -25,7 +25,7 @@ BR.A.fav = async b => {
 
 /* =================== INICIO =================== */
 BR.V.inicio = {
-  title: 'Brindo · Encuentra. Compara. Brinda.',
+  title: 'Brindo · Pide una vez y compara propuestas para tu evento',
   render: async (app) => {
     const M = BR.meta, s = M.settings;
     const [top, counts] = await Promise.all([BR.get('/professionals?per=8'), Promise.all(BR.topCats().map(c => BR.get('/professionals?per=1&cat=' + c.slug).then(r => [c.slug, r.total]).catch(() => [c.slug, 0])))]);
@@ -33,23 +33,31 @@ BR.V.inicio = {
     const pro = M.plans.find(p => p.code === 'pro'), rate = s.fees.commission_rate, cap = s.fees.commission_cap_cents;
     app.innerHTML = `<div class="view">
 <section class="hero" aria-labelledby="h-hero">
- ${BR.garland(1400, 70, 9, 'on')}
+ ${BR.garland(1400, 70, 11, 'on')}
  <div class="wrap">
   <div class="txt">
-   <p class="tagline">Encuentra. Compara. Brinda.</p>
-   <h1 id="h-hero">Contrata todo lo de tu evento en Gran Canaria.</h1>
-   <p class="lead">Orquestas, DJs, técnica, carpas, catering y animación. Pide presupuesto a varios profesionales y compáralos en un solo sitio.</p>
+   <h1 id="h-hero"><span>Pide una vez.</span> <span>Que te respondan ellos.</span></h1>
+   <p class="lead">Cuenta qué celebras y te llegan propuestas de orquestas, DJs, carpas, catering o animación de Gran Canaria. Precio con IGIC, qué incluye y condiciones en el mismo formato, para comparar sin llamar uno a uno.</p>
+   <div class="hcta"><a class="btn btn-p btn-lg" href="#publicar">Pedir propuestas gratis</a><a class="btn btn-ghost btn-lg" href="#buscar">Ver profesionales</a></div>
    <form class="sbox" id="hsearch" role="search" aria-label="Buscar profesionales">
     <label>Qué necesitas<select id="h-cat"><option value="">Cualquier servicio</option>${BR.topCats().map(c => `<option value="${c.slug}">${esc(c.name)}</option>`).join('')}</select></label>
     <label>Dónde<select id="h-isl"><option value="">Todas las islas</option>${M.islands.map(i => `<option value="${i.id}">${esc(i.name)}</option>`).join('')}</select></label>
     <label>Cuándo<input type="date" id="h-date" min="${U.today()}"></label>
     <button class="btn btn-d" type="submit">${BR.icon('search', 18)}<span>Buscar</span></button>
    </form>
-   <p class="alt">¿Prefieres que te escriban ellos? <a href="#publicar">Describe tu evento y recibe propuestas</a></p>
   </div>
   <div>
    <div class="collage"><div class="p1">${BR.ph('luces')}</div><div class="p2">${BR.ph('banda')}</div>
-    <div class="hcard" aria-hidden="true"><span class="row"><span class="badge gold">3 propuestas</span><span class="tiny soft">Ejemplo</span></span><b>Fiestas de San Juan del barrio</b><span class="tiny soft">Orquesta, escenario y carpa · Telde</span></div></div>
+    <div class="hcard" aria-label="Ejemplo de evento con propuestas recibidas">
+     <span class="row"><b>Fiestas de San Juan</b><span class="tiny soft">Ejemplo</span></span>
+     <span class="tiny soft">Telde · 23 de junio · 600 personas</span>
+     <ul class="hprops">
+      <li style="--d:1.5s"><span>Orquesta</span><b class="num">2.200 €</b></li>
+      <li style="--d:2.1s"><span>Escenario y sonido</span><b class="num">950 €</b></li>
+      <li style="--d:2.7s"><span>Carpa 10 × 20 m</span><b class="num">1.400 €</b></li>
+     </ul>
+     <span class="hdone" style="--d:3.3s">${BR.icon('check', 15)} 3 propuestas para comparar</span>
+    </div></div>
    <p class="credit">Fotos de stock ilustrativas</p>
   </div>
  </div>
@@ -64,7 +72,7 @@ ${top.items.length ? `<section class="band" style="background:var(--wash)" aria-
  <div class="rail" id="rail-top" tabindex="0" aria-label="Profesionales destacados">${top.items.map((p, i) => BR.card(p, i)).join('')}</div>
 </div></section>` : ''}
 <section class="band" id="sec-como-funciona" aria-labelledby="h-how"><div class="wrap">
- <div class="sechead" data-rv><div><h2 id="h-how">Así se contrata con Brindo</h2><p>Busca tú o deja que te escriban. Las propuestas llegan siempre en el mismo formato.</p></div><a class="btn btn-p" href="#publicar">Pedir propuestas</a></div>
+ <div class="sechead" data-rv><div><h2 id="h-how">Tres pasos y a brindar</h2><p>Busca tú o deja que te escriban. Las propuestas llegan siempre en el mismo formato.</p></div><a class="btn btn-p" href="#publicar">Pedir propuestas</a></div>
  <ol class="steps" data-rv>
   <li><h3>Cuenta qué celebras</h3><p>Fecha, municipio, invitados, servicios y presupuesto. O busca directamente en el catálogo.</p></li>
   <li><h3>Recibe propuestas comparables</h3><p>Precio con IGIC, qué incluye, disponibilidad y condiciones de cancelación, lado a lado.</p></li>

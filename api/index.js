@@ -92934,6 +92934,8 @@ var REQUEST_VISIBLE = `(
             where pc.profile_id=$1 and (c.id=r.category_id or c.parent_id=r.category_id or c.id=(select parent_id from categories where id=r.category_id)))
     and (e.island_id = (select island_id from professional_profiles where id=$1)
          or exists (select 1 from professional_travel t where t.profile_id=$1 and t.island_id=e.island_id)))))`;
+var REQUEST_OPEN_FOR = `(${REQUEST_VISIBLE} and (r.target_profile_id = $1 or not exists (
+  select 1 from availability_blocks ab where ab.profile_id=$1 and ab.day=e.event_date)))`;
 async function eventForManager(req, eventId) {
   const u = needPerm(req, "events:own");
   const e = await one("select * from events where id=$1", [eventId]);
@@ -93212,7 +93214,7 @@ async function proRoutes(app) {
         exists (select 1 from request_declines d where d.request_id=r.id and d.profile_id=$1) declined
       from event_requests r join events e on e.id=r.event_id join categories c on c.id=r.category_id join users u on u.id=e.owner_user_id
       left join proposals pr on pr.request_id=r.id and pr.profile_id=$1
-      where r.status='open' and e.status='open' and e.event_date >= current_date and ${REQUEST_VISIBLE}
+      where r.status='open' and e.status='open' and e.event_date >= current_date and ${REQUEST_OPEN_FOR}
       order by (pr.id is null) desc, r.target_profile_id is not null desc, e.event_date asc limit 200`, [p.id]);
     return { items: rows };
   });
@@ -93249,7 +93251,7 @@ async function proRoutes(app) {
     if (p.status !== "approved") throw forbidden("Tu perfil debe estar aprobado para enviar propuestas");
     const d = parse2(propSchema.extend({ request_id: zId }), req.body);
     const r = await one(`select r.*, e.owner_user_id, e.company_id, e.title event_title, e.event_date from event_requests r join events e on e.id=r.event_id
-      where r.id=$2 and r.status='open' and e.status='open' and ${REQUEST_VISIBLE}`, [p.id, d.request_id]);
+      where r.id=$2 and r.status='open' and e.status='open' and ${REQUEST_OPEN_FOR}`, [p.id, d.request_id]);
     if (!r) throw notFound("Solicitud no encontrada o cerrada");
     if (d.valid_until && d.valid_until < (/* @__PURE__ */ new Date()).toISOString().slice(0, 10)) throw bad("validation", "La validez no puede estar en el pasado", { fields: { valid_until: "Fecha pasada" } });
     const t = totals(d);
@@ -93413,7 +93415,7 @@ async function addRequest(db, ev, r, s) {
 async function notifyPros(r, ev) {
   const targets = r.target_profile_id ? await all(`select user_id from professional_profiles where id=$1 and status='approved'`, [r.target_profile_id]) : await all(`select p.user_id from professional_profiles p join users u on u.id=p.user_id
         join event_requests r on r.id=$1 join events e on e.id=r.event_id
-        where p.status='approved' and u.status='active' and ${REQUEST_VISIBLE.replaceAll("$1", "p.id")}`, [r.id]);
+        where p.status='approved' and u.status='active' and ${REQUEST_OPEN_FOR.replaceAll("$1", "p.id")}`, [r.id]);
   for (const t of targets.slice(0, 200)) await notify(t.user_id, "request_new", "Nueva solicitud", `${ev.event_type} el ${ev.event_date}`, "panel/solicitudes", "notify_new_request");
 }
 async function eventRoutes(app) {

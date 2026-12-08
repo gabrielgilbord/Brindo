@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { one, all, q, tx } from '../db.js';
 import { parse, bad, notFound, forbidden, conflict } from '../errors.js';
 import { needAuth, isStaff, needPerm } from '../auth.js';
-import { myProfile, REQUEST_VISIBLE, eventManagers, adminUserIds, superadminIds } from '../access.js';
+import { myProfile, REQUEST_VISIBLE, REQUEST_OPEN_FOR, eventManagers, adminUserIds, superadminIds } from '../access.js';
 import { getSettings } from '../settings.js';
 import { notify } from '../notify.js';
 import { audit } from '../audit.js';
@@ -186,7 +186,7 @@ export default async function proRoutes(app) {
         exists (select 1 from request_declines d where d.request_id=r.id and d.profile_id=$1) declined
       from event_requests r join events e on e.id=r.event_id join categories c on c.id=r.category_id join users u on u.id=e.owner_user_id
       left join proposals pr on pr.request_id=r.id and pr.profile_id=$1
-      where r.status='open' and e.status='open' and e.event_date >= current_date and ${REQUEST_VISIBLE}
+      where r.status='open' and e.status='open' and e.event_date >= current_date and ${REQUEST_OPEN_FOR}
       order by (pr.id is null) desc, r.target_profile_id is not null desc, e.event_date asc limit 200`, [p.id]);
     return { items: rows };
   });
@@ -217,7 +217,7 @@ export default async function proRoutes(app) {
     if (p.status !== 'approved') throw forbidden('Tu perfil debe estar aprobado para enviar propuestas');
     const d = parse(propSchema.extend({ request_id: zId }), req.body);
     const r = await one(`select r.*, e.owner_user_id, e.company_id, e.title event_title, e.event_date from event_requests r join events e on e.id=r.event_id
-      where r.id=$2 and r.status='open' and e.status='open' and ${REQUEST_VISIBLE}`, [p.id, d.request_id]);
+      where r.id=$2 and r.status='open' and e.status='open' and ${REQUEST_OPEN_FOR}`, [p.id, d.request_id]);
     if (!r) throw notFound('Solicitud no encontrada o cerrada');
     if (d.valid_until && d.valid_until < new Date().toISOString().slice(0, 10)) throw bad('validation', 'La validez no puede estar en el pasado', { fields: { valid_until: 'Fecha pasada' } });
     const t = totals(d);

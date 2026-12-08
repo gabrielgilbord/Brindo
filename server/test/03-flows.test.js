@@ -93,6 +93,13 @@ test('publicar evento con varios servicios: solo lo ven los profesionales que en
   const fotoReq = await C.foto.get('/api/pro/requests');
   assert.equal(fotoReq.body.items.length, 1, 'el fotógrafo la ve porque se desplaza a Gran Canaria');
   assert.ok(await one(`select 1 from notifications n join users u on u.id=n.user_id where u.email='dj@test.dev' and n.kind='request_new'`), 'aviso al profesional');
+  // Con el día ocupado en su calendario deja de verla y no puede proponer; al liberarlo vuelve.
+  await C.foto.post('/api/pro/availability/toggle', { day: '2030-09-12' });
+  assert.equal((await C.foto.get('/api/pro/requests')).body.items.length, 0, 'día ocupado: no la ve');
+  const blocked = await C.foto.post('/api/pro/proposals', { request_id: fotoReq.body.items[0].id, title: 'X', items: [{ description: 'X', quantity: 1, unit_price: 10 }] });
+  assert.ok(blocked.status >= 400, 'día ocupado: no puede proponer');
+  await C.foto.post('/api/pro/availability/toggle', { day: '2030-09-12' });
+  assert.equal((await C.foto.get('/api/pro/requests')).body.items.length, 1, 'día libre de nuevo: la ve');
 });
 
 test('propuesta con IGIC, servicios incluidos y no incluidos, validez y cancelación', async () => {
