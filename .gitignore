@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.*
+!.env.example
+ACCESOS-PRUEBA.md
+uploads/
+uploads-*/
+backups/
+*.log
+test-results/

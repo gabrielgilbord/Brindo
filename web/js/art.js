@@ -1,0 +1,29 @@
+/* Brindo · ilustraciones planas generadas (sustituyen fotos hasta tener material real) e iconos de trazo. */
+window.BR = window.BR || {};
+{
+/* Fotografía de stock (Unsplash, licencia Unsplash) usada como ilustración: no son los profesionales ficticios ni eventos reales de Brindo. */
+const PH={'dj-tabaiba':'dj','orquesta-alisio-mayor':'banda','mareaviva':'concierto','duo-salitre':'trompeta','timple-y-son':'hombros','ochentera-show':'metales','mago-tirma':'cartas','chiribita-animacion':'confeti','luz-de-bruma':'camara','flash-co-fotomaton':'fotografo','faro-films':'boda','alacena-canaria':'chef','brasa-rodante':'foodtruck','coctel-club':'brindis','floristeria-brote':'mesa','ambienta-decor':'decorcumple','sonoluz':'escenario','hinchables-saltarin':'globos','carpas-cumbre':'luces','irene-sol-planner':'cocktail','staff-atlantico':'conferencia'};
+const CATPH={musica:['banda','dj','trompeta','metales','concierto'],animacion:['cartas','fuego','confeti','globos'],foto:['camara','fotografo','boda'],catering:['chef','buffet','foodtruck','brindis'],decoracion:['mesa','decorcumple','luces'],tecnica:['escenario','humo','concierto'],alquiler:['luces','globos','cocktail'],otros:['cocktail','conferencia','brindis']};
+const ALT={dj:'DJ pinchando en una fiesta',banda:'Banda tocando en un escenario',concierto:'Público en un concierto',trompeta:'Músico tocando la trompeta',metales:'Instrumento de metal en directo',hombros:'Fiesta en la calle por la noche',escenario:'Escenario con luces',cartas:'Mago con cartas',fuego:'Artista con fuego',confeti:'Lluvia de confeti en una fiesta',globos:'Globos de colores',camara:'Fotógrafo trabajando en un evento',fotografo:'Fotógrafo en una boda',boda:'Novia bailando en su boda',chef:'Platos de catering',buffet:'Mesa de catering',foodtruck:'Food truck por la noche',brindis:'Brindis en una celebración',mesa:'Mesa de banquete con flores',decorcumple:'Mesa de cumpleaños decorada',humo:'Focos de escenario',luces:'Guirnaldas de bombillas en una fiesta',cocktail:'Cóctel de empresa',conferencia:'Evento de empresa con público'};
+BR.ph=(name,cls='')=>`<img src="img/${name}-m.jpg" alt="${ALT[name]||''}" loading="lazy" decoding="async"${cls?` class="${cls}"`:''}>`;
+BR.proPh=p=>PH[p.id]||(CATPH[p.c]||['luces'])[0];
+BR.proGal=p=>{const own=BR.proPh(p);return [own,...(CATPH[p.c]||[]).filter(x=>x!==own),'luces','brindis'].filter((x,i,a)=>a.indexOf(x)===i).slice(0,4)};
+BR.catPh=k=>(CATPH[k]||['luces'])[0];
+BR.ALT=ALT;
+/* guirnalda: elemento gráfico de la marca */
+BR.garland=(w=600,h=60,n=5,cls='')=>{let c='';for(let i=1;i<=n;i++){const t=i/(n+1),x=w*t,y=2*(1-t)*(1-t)+2*t*(1-t)*1.12*h+2*t*t;c+=`<circle cx="${x.toFixed(1)}" cy="${(y+8).toFixed(1)}" r="${(i===Math.ceil(n/2)?6:4.5)}" style="animation-delay:${(i*.12).toFixed(2)}s"/>`}
+ return `<svg class="garland ${cls}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMin meet" aria-hidden="true"><path d="M0 2 Q${w/2} ${h*1.12} ${w} 2" vector-effect="non-scaling-stroke"/><g>${c}</g></svg>`.replace(/<circle cx="([\d.]+)" cy="([\d.]+)"/g,(m,x,y)=>`<line x1="${x}" y1="${(+y-8).toFixed(1)}" x2="${x}" y2="${(+y-4).toFixed(1)}" stroke="currentColor" stroke-width="1.4" vector-effect="non-scaling-stroke"/>${m}`)};
+BR.symbol=()=>BR.SYMBOL;
+const I={search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+ home:'<path d="M4 11l8-7 8 7v9H4z"/>',inbox:'<path d="M4 13l3-8h10l3 8v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/>',send:'<path d="M4 12l16-8-6 16-2-6z"/>',
+ cal:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+ list:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',img:'<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>',
+ chat:'<path d="M4 5h16v11H9l-5 4z"/>',book:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',star:'<path d="M12 3l2.7 5.6 6.3.9-4.5 4.4 1 6.1-5.5-2.9-5.5 2.9 1-6.1L3 9.5l6.3-.9z"/>',
+ clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',shield:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>',scale:'<path d="M12 4v16M5 20h14M6 8h12M6 8l-3 6a3 3 0 0 0 6 0zM18 8l-3 6a3 3 0 0 0 6 0z"/>',
+ menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',filter:'<path d="M4 6h16M7 12h10M10 18h4"/>',pin:'<path d="M12 21s-6-6-6-11a6 6 0 0 1 12 0c0 5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>',
+ ring:'<circle cx="12" cy="15" r="6"/><path d="M9 4h6l-3 5z"/>',cake:'<path d="M4 20h16v-7H4z"/><path d="M4 15c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 4 0"/><path d="M12 13V8"/><path d="M12 6c-1-1 0-2 0-3 1 1 1 2 0 3z"/>',
+ dove:'<path d="M4 14c4 0 6-2 8-6 1 4 4 6 8 6-3 3-6 5-10 5-2 0-4-2-6-5z"/>',briefcase:'<rect x="3" y="7" width="18" height="12" rx="2"/><path d="M9 7V5h6v2"/>',flag:'<path d="M5 21V4h11l-2 4 2 4H5"/>',glass:'<path d="M8 3h8l-1 7a3 3 0 0 1-6 0zM12 13v7M8 20h8"/>',
+ music:'<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',sparkle:'<path d="M12 4v4M12 16v4M4 12h4M16 12h4"/>',check:'<path d="M5 12l4 4 10-10"/>',play:'<path d="M8 5l11 7-11 7z"/>',bars:'<path d="M5 20V10M12 20V4M19 20v-7"/>',plus:'<path d="M12 5v14M5 12h14"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>'};
+BR.icon=(n,s=20)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]||''}</svg>`;
+BR.EVICON={'Boda':'ring','Cumpleaños':'cake','Comunión':'dove','Bautizo':'dove','Despedida':'glass','Fiesta privada':'sparkle','Evento de empresa':'briefcase','Fiestas populares':'flag','Hotel o turismo':'home','Discoteca o sala':'music'};
+}
