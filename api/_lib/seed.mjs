@@ -5423,7 +5423,9 @@ esm_default.types.setTypeParser(20, (v) => Number(v));
 var pool = new esm_default.Pool({
   connectionString: config.databaseUrl,
   ssl: config.databaseSsl ? { rejectUnauthorized: false } : void 0,
-  max: Number(process.env.DB_POOL_MAX || 10)
+  max: Number(process.env.DB_POOL_MAX || 10),
+  // En serverless conviene soltar pronto las conexiones inactivas.
+  idleTimeoutMillis: Number(process.env.DB_IDLE_MS || 1e4)
 });
 var q = (text, params) => pool.query(text, params);
 var one = async (text, params) => (await pool.query(text, params)).rows[0] || null;

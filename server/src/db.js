@@ -9,6 +9,8 @@ export const pool = new pg.Pool({
   connectionString: config.databaseUrl,
   ssl: config.databaseSsl ? { rejectUnauthorized: false } : undefined,
   max: Number(process.env.DB_POOL_MAX || 10),
+  // En serverless conviene soltar pronto las conexiones inactivas.
+  idleTimeoutMillis: Number(process.env.DB_IDLE_MS || 10000),
 });
 
 export const q = (text, params) => pool.query(text, params);

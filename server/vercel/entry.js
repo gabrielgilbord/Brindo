@@ -8,6 +8,8 @@ import { migrate } from '../src/migrate.js';
 import { buildApp } from '../src/app.js';
 
 async function bootstrap() {
+  const needsSetup = process.env.AUTO_MIGRATE !== 'false' || process.env.SEED_ON_EMPTY === 'yes';
+  if (!needsSetup) { const app = await buildApp(); await app.ready(); return app; }
   const c = await pool.connect();
   try {
     // Evita que dos arranques en frío migren o siembren a la vez.
