@@ -22,6 +22,7 @@ function menuFor() {
   for (const k of TAIL) if (k !== 'soporte' || BR.can('support:own')) keys.push(k);
   return keys;
 }
+BR.panelMenu = () => (BR.me ? menuFor().filter(k => BR.S[k]) : []);
 const ALIAS = { resumen: null }; // 'panel' sin sección → primera del menú
 
 BR.V.panel = {

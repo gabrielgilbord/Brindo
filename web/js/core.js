@@ -59,10 +59,31 @@ BR.subCats = pid => (BR.meta?.categories || []).filter(c => c.parent_id === pid)
 
 /* ---------- modal, avisos ---------- */
 let lastFocus = null;
+/* Ventana modal. En móvil es una hoja que sube desde abajo y se cierra deslizándola hacia abajo.
+   Estructura: cabecera fija (título, subtítulo y cerrar), cuerpo con scroll y botones fijos abajo. */
 U.modal = (html, onMount, { wide = false } = {}) => {
   lastFocus = document.activeElement; const l = U.$('#layer');
-  l.innerHTML = `<div class="modal" data-act="mclose-bg"><div class="box${wide ? ' wide' : ''}" role="dialog" aria-modal="true" aria-labelledby="mt">${html}</div></div>`;
-  const b = U.$('.box', l); const f = b.querySelector('input,select,textarea,button:not(.x)'); f && f.focus(); onMount && onMount(b); document.body.style.overflow = 'hidden';
+  l.innerHTML = `<div class="modal" data-act="mclose-bg"><div class="box${wide ? ' wide' : ''}" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="mbody">${html}</div></div></div>`;
+  const b = U.$('.box', l), body = U.$('.mbody', b);
+  const head = document.createElement('div'); head.className = 'mhead';
+  head.innerHTML = '<span class="grab" aria-hidden="true"></span>';
+  const t = U.$('#mt', body);
+  if (t) { const txt = document.createElement('div'); txt.className = 'mht'; txt.append(t); const sub = body.firstElementChild;
+    if (sub && sub.tagName === 'P' && sub.classList.contains('soft')) txt.append(sub); head.append(txt); }
+  const x = document.createElement('button'); x.className = 'mx'; x.type = 'button'; x.dataset.act = 'mclose'; x.setAttribute('aria-label', 'Cerrar'); x.innerHTML = BR.icon('x', 20); head.append(x);
+  b.prepend(head);
+  // la última fila de botones queda fija abajo
+  const last = body.lastElementChild;
+  const acts = last?.classList.contains('row-acts') ? last : (last?.tagName === 'FORM' && last.lastElementChild?.classList.contains('row-acts') ? last.lastElementChild : null);
+  if (acts) acts.classList.add('mfoot');
+  U.$$('.mfoot [data-act=mclose]', b).forEach(c => { if (c.textContent.trim() === 'Cerrar') c.remove(); });
+  // deslizar hacia abajo para cerrar (móvil)
+  let y0 = null, dy = 0;
+  head.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; dy = 0; b.style.transition = 'none'; }, { passive: true });
+  head.addEventListener('touchmove', e => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); b.style.transform = `translateY(${dy}px)`; }, { passive: true });
+  head.addEventListener('touchend', () => { b.style.transition = ''; if (dy > 110) U.close(); else b.style.transform = ''; y0 = null; });
+  const f = body.querySelector('input:not([type=hidden]),select,textarea'); if (f && matchMedia('(min-width:701px)').matches) f.focus(); else x.focus({ preventScroll: true });
+  onMount && onMount(b); document.body.style.overflow = 'hidden';
   return b;
 };
 U.close = () => { U.$('#layer').innerHTML = ''; document.body.style.overflow = ''; lastFocus && lastFocus.focus && lastFocus.focus(); };
@@ -76,7 +97,7 @@ BR.A = {
   mclose: () => U.close(),
   'mclose-bg': (b, e) => { if (e.target === b) U.close(); },
   go: b => { location.hash = b.dataset.to; },
-  logout: async () => { try { await BR.post('/auth/logout'); } catch {} BR.me = null; BR.csrf = null; BR.renderHeader(); location.hash = 'inicio'; U.toast('Has cerrado sesión'); },
+  logout: async () => { U.close(); try { await BR.post('/auth/logout'); } catch {} BR.me = null; BR.csrf = null; BR.renderHeader(); location.hash = 'inicio'; U.toast('Has cerrado sesión'); },
   rail: b => { const r = U.$('#' + b.dataset.rail); r && r.scrollBy({ left: (b.dataset.dir === '1' ? 1 : -1) * r.clientWidth * .8, behavior: U.reduced() ? 'auto' : 'smooth' }); },
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; const f = BR.A[b.dataset.act]; if (f) { f(b, e); } });
@@ -98,7 +119,52 @@ BR.renderHeader = () => {
       <button class="btn btn-g btn-sm hide-m" data-act="logout">Salir</button>`;
   } else html = `<a class="btn btn-g btn-sm" href="#entrar">Entrar</a><a class="btn btn-d btn-sm" href="#registro">Crear cuenta</a>`;
   a.innerHTML = html; a.append(burger);
+  BR.renderTabbar();
 };
+
+/* ---------- barra inferior (móvil) ---------- */
+const SHORT = { 'resumen': 'Inicio', 'pro-resumen': 'Inicio', 'colab-resumen': 'Inicio', 'adm-resumen': 'Inicio', 'sa-resumen': 'Inicio', 'opiniones-adm': 'Opiniones', 'configuracion': 'Ajustes', 'solicitudes': 'Solicitudes' };
+BR.tabs = () => {
+  if (!BR.me) return [{ href: '#inicio', icon: 'home', label: 'Inicio' }, { href: '#buscar', icon: 'search', label: 'Explorar' },
+    { href: '#publicar', icon: 'plus', label: 'Pedir', fab: true }, { href: '#entrar', icon: 'user', label: 'Entrar' }, { more: true }];
+  const r = BR.me.user.roles, m = BR.panelMenu ? BR.panelMenu() : [];
+  const pick = ks => ks.filter(k => m.includes(k)).map(k => ({ href: '#panel/' + k, k, icon: BR.S[k].icon || 'list', label: SHORT[k] || BR.S[k].label }));
+  let t;
+  if (r.includes('superadmin')) t = pick(['sa-resumen', 'usuarios', 'profesionales', 'configuracion']);
+  else if (r.includes('admin')) t = pick(['adm-resumen', 'profesionales', 'incidencias', 'opiniones-adm']);
+  else if (r.includes('professional')) t = pick(['pro-resumen', 'solicitudes', 'reservas', 'mensajes']);
+  else if (r.includes('collaborator') && !r.includes('client') && !r.includes('organizer')) t = pick(['colab-resumen', 'contactos', 'referidos', 'avisos']);
+  else { t = pick(['resumen', 'eventos', 'mensajes', 'reservas']); t.splice(2, 0, { href: '#publicar', icon: 'plus', label: 'Nuevo', fab: true }); t = t.slice(0, 4); }
+  return [...t, { more: true }];
+};
+BR.renderTabbar = () => {
+  const bar = U.$('#tabbar'); if (!bar) return;
+  const n = { mensajes: BR.me?.unread?.messages || 0, avisos: BR.me?.unread?.notifications || 0 };
+  const moreN = BR.me ? (BR.tabs().some(t => t.k === 'avisos') ? 0 : n.avisos) : 0;
+  bar.innerHTML = BR.tabs().map(t => t.more
+    ? `<button type="button" class="tab" data-act="more">${BR.icon('menu', 22)}<span>Más</span>${moreN ? `<i class="tn">${moreN > 9 ? '9+' : moreN}</i>` : ''}</button>`
+    : `<a class="tab${t.fab ? ' fab' : ''}" href="${t.href}" data-k="${t.k || ''}">${t.fab ? `<b>${BR.icon(t.icon, 24)}</b>` : BR.icon(t.icon, 22)}<span>${U.esc(t.label)}</span>${t.k && n[t.k] ? `<i class="tn">${n[t.k] > 9 ? '9+' : n[t.k]}</i>` : ''}</a>`).join('');
+  BR.markTab();
+};
+BR.markTab = () => {
+  const h = location.hash || '#inicio', tabs = U.$$('#tabbar a.tab');
+  let best = null; tabs.forEach(a => { const href = a.getAttribute('href'); if (h === href || h.startsWith(href + '/') || h.startsWith(href + '?')) best = a; });
+  if (!best && /^#panel\/?$/.test(h)) best = tabs[0];
+  tabs.forEach(a => a === best ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  U.$('#tabbar [data-act=more]')?.classList.toggle('on', !best && h.startsWith('#panel'));
+};
+BR.A.more = () => {
+  const links = [['#buscar', 'search', 'Explorar profesionales'], ['#publicar', 'plus', 'Pedir propuestas'], ['#como-funciona', 'list', 'Cómo funciona'], ['#organizadores', 'briefcase', 'Para organizadores'], ['#profesionales', 'music', 'Para profesionales']];
+  const inTabs = BR.tabs().map(t => t.k).filter(Boolean);
+  const tile = (href, icon, label, extra = '') => `<a class="mtile" href="${href}" data-act="mclose-go">${BR.icon(icon, 22)}<span>${U.esc(label)}</span>${extra}</a>`;
+  const n = { mensajes: BR.me?.unread?.messages || 0, avisos: BR.me?.unread?.notifications || 0 };
+  const panel = BR.me ? BR.panelMenu().filter(k => !inTabs.includes(k)) : [];
+  U.modal(`<h2 id="mt" class="mt">${BR.me ? U.esc(BR.me.user.full_name.split(' ')[0]) : 'Brindo'}</h2><p class="soft">${BR.me ? U.esc(BR.me.user.email) : 'Encuentra. Compara. Brinda.'}</p>
+    ${panel.length ? `<h3>Tu panel</h3><div class="mtiles">${panel.map(k => tile('#panel/' + k, BR.S[k].icon || 'list', BR.S[k].label, n[k] ? `<i class="tn">${n[k]}</i>` : '')).join('')}</div>` : ''}
+    <h3>${BR.me ? 'La web' : 'Descubre'}</h3><div class="mtiles">${links.map(l => tile(...l)).join('')}</div>
+    <div class="row-acts">${BR.me ? '<button class="btn btn-s" data-act="logout">Cerrar sesión</button>' : '<a class="btn btn-p" href="#registro" data-act="mclose-go">Crear cuenta</a><a class="btn btn-s" href="#entrar" data-act="mclose-go">Entrar</a>'}</div>`);
+};
+BR.A['mclose-go'] = (b, e) => { e.preventDefault(); const to = b.getAttribute('href'); U.close(); location.hash = to.slice(1); };
 
 /* ---------- router ---------- */
 BR.V = {};
@@ -131,6 +197,7 @@ BR.route = async () => {
   }
   if (!same) { if (anchor) { const t = U.$('#sec-' + anchor); t && setTimeout(() => t.scrollIntoView({ behavior: U.reduced() ? 'auto' : 'smooth' }), 60); } else window.scrollTo(0, 0); }
   reveal(app);
+  BR.markTab();
 };
 
 // Las secciones aparecen sin animación de entrada: la portada concentra el único momento animado.

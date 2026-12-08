@@ -42,7 +42,7 @@ async function session(email, vp = { width: 1360, height: 900 }) {
   if (email) {
     await page.goto(BASE + '/#entrar'); await page.fill('#f-email', email); await page.fill('#f-password', PW); await page.click('#lf button[type=submit]');
     await page.waitForFunction(() => location.hash.startsWith('#panel'), null, { timeout: 8000 });
-    await page.waitForSelector('#dnav');
+    await page.waitForSelector('#dnav', { state: 'attached' });
   }
   return page;
 }
@@ -166,6 +166,9 @@ await step('Responsive (390 px): sin desbordamiento horizontal en páginas públ
       await p.goto(BASE + '/' + h); await settle(p); await p.waitForTimeout(250);
       const ow = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert(ow <= 0, `${label} ${h}: desborda ${ow}px`);
     }
+    assert(await p.isVisible('#tabbar'), `${label}: barra inferior visible en móvil`);
+    await p.click('#tabbar [data-act=more]'); await p.waitForSelector('.mtiles'); assert(await p.locator('.mtile').count() > 0, `${label}: el menú Más lista secciones`);
+    await p.screenshot({ path: path.join(SHOTS, `movil-mas-${label}.png`) }); await p.click('.mx');
     await p.screenshot({ path: path.join(SHOTS, `movil-panel-${label}.png`) });
     await p.context().close();
   }
